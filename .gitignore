@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+/laravel/vendor/
+node_modules/
+/laravel/bootstrap/cache/*.php
+*.log
+backend/verificar.php
