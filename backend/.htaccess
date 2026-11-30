@@ -1,0 +1,23 @@
+# /proyecto2/backend/.htaccess — API de Laravel en .../proyecto2/backend/api y .../backend/sanctum
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /inf513/grupo10sc/proyecto2/backend/
+
+    # Cabeceras que Apache no pasa a PHP por defecto.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Todo lo que no sea un archivo real pasa por el controlador frontal de Laravel.
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Límites de adjuntos (5 archivos de 5 MB) cuando PHP corre como módulo de Apache.
+# Con PHP-FPM/CGI se aplica .user.ini. Si el servidor no los acepta, se ignoran.
+<IfModule php_module>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 32M
+</IfModule>

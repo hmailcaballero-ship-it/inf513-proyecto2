@@ -1,0 +1,9 @@
+# /proyecto2/laravel/.htaccess — código privado de Laravel (.env, vendor, storage, adjuntos).
+# Nada de esta carpeta se sirve por la web: PHP lo carga desde ../backend/index.php.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
