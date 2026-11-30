@@ -1,0 +1,33 @@
+# /proyecto2/.htaccess — React (SPA) en https://mail.tecnoweb.org.bo/inf513/grupo10sc/proyecto2/
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /inf513/grupo10sc/proyecto2/
+
+    # La API y el código privado tienen su propio .htaccess.
+    RewriteRule ^(backend|laravel)(/|$) - [L]
+
+    # Rutas de React (/login, /tickets/...): si no existe el archivo, se sirve index.html.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+# Archivos ocultos (.env, .git, ...): nunca se sirven.
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# index.html sin caché para que cada despliegue cargue los recursos nuevos (los de assets/ llevan hash).
+<IfModule mod_headers.c>
+    <Files "index.html">
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>
