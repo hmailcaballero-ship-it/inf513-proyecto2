@@ -6,6 +6,9 @@ use App\Models\CodigoOtp;
 use App\Models\User;
 use App\Notifications\CodigoVerificacion;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
 
 /**
  * Códigos OTP de verificación de correo (codigos_otp, propósito 'registro').
@@ -30,7 +33,15 @@ class CodigoOtpService
             'fecha_expiracion' => now()->addMinutes(config('helpdesk.otp.vigencia_minutos')),
         ]);
 
-        $usuario->notify(new CodigoVerificacion($codigo));
+        try {
+            $usuario->notify(new CodigoVerificacion($codigo));
+        } catch (Throwable $e) {
+            // SMTP rechazado, sin conexión o plantilla sin compilar. Quien llama lo hace dentro de una
+            // transacción: la cuenta y el código se revierten y el usuario puede intentarlo de nuevo.
+            Log::error('No se pudo enviar el código de verificación', ['error' => get_class($e).': '.$e->getMessage()]);
+
+            throw new HttpException(503, 'No pudimos enviar el código de verificación a su correo. Intente nuevamente en unos minutos.', $e);
+        }
     }
 
     public function puedeReenviar(User $usuario): bool

@@ -1,4 +1,4 @@
-# /proyecto2/.htaccess — React (SPA) en https://mail.tecnoweb.org.bo/inf513/grupo10sc/proyecto2/
+# /proyecto2/.htaccess — React (SPA) en https://www.tecnoweb.org.bo/inf513/grupo10sc/proyecto2/
 DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
@@ -7,6 +7,13 @@ DirectoryIndex index.html
 
     # La API y el código privado tienen su propio .htaccess.
     RewriteRule ^(backend|laravel)(/|$) - [L]
+
+    # Dominio oficial: www.tecnoweb.org.bo. Las páginas abiertas con otro nombre del mismo servidor
+    # (p. ej. enlaces de correos antiguos con mail.tecnoweb.org.bo) se envían a www, con la misma
+    # ruta y consulta. 302 (no permanente) para poder revertirlo. La API (backend/) no se redirige.
+    RewriteCond %{HTTP_HOST} !^www\.tecnoweb\.org\.bo$ [NC]
+    RewriteCond %{HTTP_HOST} \.tecnoweb\.org\.bo$ [NC]
+    RewriteRule ^(.*)$ https://www.tecnoweb.org.bo/inf513/grupo10sc/proyecto2/$1 [R=302,L,NE]
 
     # Rutas de React (/login, /tickets/...): si no existe el archivo, se sirve index.html.
     RewriteCond %{REQUEST_FILENAME} !-f

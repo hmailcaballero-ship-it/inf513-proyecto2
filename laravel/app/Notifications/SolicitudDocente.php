@@ -39,11 +39,17 @@ class SolicitudDocente extends Notification
         $automatica = app(ClienteGmail::class)->habilitado() && filled($buzon);
 
         $correo = (new MailMessage)
-            ->subject("Solicitud de intervención docente · Ticket {$this->codigoTicket} · DEDTE – UAGRM")
-            ->replyTo($this->correoEncargado, $this->encargado);
+            ->subject("Solicitud de intervención docente · Ticket {$this->codigoTicket} · DEDTE – UAGRM");
 
         if ($automatica && strcasecmp($buzon, $this->correoEncargado) !== 0) {
-            $correo->replyTo($buzon, (string) config('mail.from.name'));
+            // El buzón va PRIMERO en Reply-To: varios clientes de correo responden solo a la primera
+            // dirección, y sin el buzón la respuesta no se registra. El encargado va segundo y en copia,
+            // para que «Responder» o «Responder a todos» le lleguen también en esos clientes.
+            $correo->replyTo($buzon, (string) config('mail.from.name'))
+                ->replyTo($this->correoEncargado, $this->encargado)
+                ->cc($this->correoEncargado, $this->encargado);
+        } else {
+            $correo->replyTo($this->correoEncargado, $this->encargado);
         }
         if (filled($d->referencia_correo)) {
             $correo->withSymfonyMessage(fn (Email $m) => $m->getHeaders()->addIdHeader('Message-ID', $d->referencia_correo));

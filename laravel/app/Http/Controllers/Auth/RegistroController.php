@@ -26,11 +26,13 @@ class RegistroController extends Controller
         $usuario = DB::transaction(function () use ($request) {
             $usuario = User::create([...$request->validated(), 'activo' => true]);
             $usuario->assignRole('usuario');
+            // Dentro de la transacción: si el correo no sale, no queda una cuenta sin código que
+            // impida volver a registrarse con el mismo correo.
+            $this->otp->enviar($usuario);
 
             return $usuario;
         });
 
-        $this->otp->enviar($usuario);
         Bitacora::registrar('registro', 'exito', $usuario);
 
         return response()->json([
@@ -83,7 +85,7 @@ class RegistroController extends Controller
         }
 
         if ($usuario) {
-            $this->otp->enviar($usuario);
+            DB::transaction(fn () => $this->otp->enviar($usuario));
             Bitacora::registrar('reenvio_codigo', 'exito', $usuario);
         }
 
